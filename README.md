@@ -14,14 +14,15 @@ A full-stack personal finance web application built with **HTML, CSS, Vanilla Ja
 6. [System Architecture](#6-system-architecture)
 7. [Backend Folder Structure](#7-backend-folder-structure)
 8. [Frontend Folder Structure](#8-frontend-folder-structure)
-9. [MongoDB Atlas Configuration](#9-mongodb-atlas-configuration)
-10. [Installation & Execution Steps](#10-installation--execution-steps)
-11. [API Endpoint Documentation](#11-api-endpoint-documentation)
-12. [Authentication & Security Features](#12-authentication--security-features)
-13. [Testing Results](#13-testing-results)
-14. [Screenshots](#14-screenshots)
-15. [Future Enhancements](#15-future-enhancements)
-16. [Author & Project Information](#16-author--project-information)
+9. [Database Schema](#9-database-schema)
+10. [MongoDB Atlas Configuration](#10-mongodb-atlas-configuration)
+11. [Installation & Execution Steps](#11-installation--execution-steps)
+12. [API Endpoint Documentation](#12-api-endpoint-documentation)
+13. [Authentication & Security Features](#13-authentication--security-features)
+14. [Testing Results](#14-testing-results)
+15. [Screenshots](#15-screenshots)
+16. [Future Enhancements](#16-future-enhancements)
+17. [Author & Project Information](#17-author--project-information)
 
 ---
 
@@ -198,7 +199,22 @@ frontend/
 
 ---
 
-## 9. MongoDB Atlas Configuration
+## 9. Database Schema
+
+The application uses four MongoDB collections managed by Mongoose schemas under `backend/src/models/`:
+
+| Collection | Model | Purpose |
+|---|---|---|
+| `users` | `User` | Registered user accounts with bcrypt-hashed passwords |
+| `transactions` | `Transaction` | User-scoped income and expense entries |
+| `categories` | `Category` | User-created custom categories (built-in defaults live in code) |
+| `budgets` | `Budget` | Monthly overall and category-wise spending limits |
+
+All user-owned records reference `users._id` via `userId`. For complete field-by-field tables, validation rules, indexes, the Mermaid ER diagram, and the distinction between default and custom categories, see **[Database Schema Documentation](docs/database-schema.md)**.
+
+---
+
+## 10. MongoDB Atlas Configuration
 
 1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas).
 2. Under **Database Access**, create a database user with **Read and write to any database** permissions and note the username and password.
@@ -225,7 +241,7 @@ CLIENT_ORIGIN=http://localhost:5500
 
 ---
 
-## 10. Installation & Execution Steps
+## 11. Installation & Execution Steps
 
 ### Prerequisites
 - **Node.js** (v18+ recommended) and **npm**
@@ -269,7 +285,7 @@ npx --yes serve -l 5500 .
 
 ---
 
-## 11. API Endpoint Documentation
+## 12. API Endpoint Documentation
 
 **Base URL:** `http://localhost:5000/api`  
 **Protected Routes:** Require header `Authorization: Bearer <jwt_token>`.  
@@ -326,7 +342,7 @@ npx --yes serve -l 5500 .
 
 ---
 
-## 12. Authentication & Security Features
+## 13. Authentication & Security Features
 
 - **Salted Password Hashing:** `User.js` hashes passwords with `bcryptjs` (`genSalt(10)`) inside an async Mongoose `pre('save')` hook only when `password` is created or modified (preventing accidental double-hashing).
 - **No Password Leakage:** `password` is marked `select: false` in the schema and stripped inside `toJSON` / `toObject` transforms as defense-in-depth.
@@ -341,7 +357,7 @@ npx --yes serve -l 5500 .
 
 ---
 
-## 13. Testing Results
+## 14. Testing Results
 
 The table below distinguishes **executed automated checks** from **prepared live Atlas integration scripts**.
 
@@ -369,7 +385,7 @@ The table below distinguishes **executed automated checks** from **prepared live
 
 ---
 
-## 14. Screenshots
+## 15. Screenshots
 
 Replace the placeholders below with actual captures from your running application before final submission (save images inside `frontend/assets/images/` or a `docs/screenshots/` folder):
 
@@ -385,7 +401,7 @@ Replace the placeholders below with actual captures from your running applicatio
 
 ---
 
-## 15. Future Enhancements
+## 16. Future Enhancements
 
 *(Planned ideas — not currently implemented.)*
 
@@ -399,7 +415,7 @@ Replace the placeholders below with actual captures from your running applicatio
 
 ---
 
-## 16. Author & Project Information
+## 17. Author & Project Information
 
 | Field | Details |
 |---|---|
