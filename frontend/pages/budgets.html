@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budgets — Smart Expense Tracker</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/budgets.css">
+</head>
+<body data-page="budgets">
+  <div class="app-shell">
+    <aside id="appSidebar" aria-label="Primary navigation"></aside>
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <div class="main-area">
+      <header id="appTopbar">
+        <div id="topbarActions">
+          <div class="month-control">
+            <label for="monthSelector">Month</label>
+            <input type="month" id="monthSelector" class="month-input" aria-label="Select budget month">
+          </div>
+          <button type="button" id="openAddBudgetBtn" class="btn btn-primary btn-compact">
+            + Set Budget
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div id="pageAlert" class="budget-alert-slot"></div>
+        <div id="warningsSlot" class="budget-alert-slot"></div>
+
+        <!-- Loading State -->
+        <section id="budgetsLoading" class="card state-panel" aria-live="polite">
+          <span class="spinner spinner-lg" aria-hidden="true"></span>
+          <h2>Loading monthly budgets</h2>
+          <p>Calculating your budgets and actual spending from MongoDB...</p>
+        </section>
+
+        <!-- Error State -->
+        <section id="budgetsError" class="card state-panel hidden" role="alert">
+          <h2>Could not load budgets</h2>
+          <p id="budgetsErrorMessage">Unable to load budgets for the selected month.</p>
+          <button type="button" id="retryBudgetsBtn" class="btn btn-primary btn-compact">
+            Try again
+          </button>
+        </section>
+
+        <!-- Main Budgets Content -->
+        <div id="budgetsContent" class="hidden" style="display: flex; flex-direction: column; gap: var(--space-6);">
+          <!-- Summary KPIs -->
+          <section class="budget-kpi-grid" aria-label="Monthly budget summary">
+            <article class="card budget-kpi-card">
+              <p class="budget-kpi-label">Actual Spending</p>
+              <p id="kpiTotalSpent" class="budget-kpi-value">—</p>
+              <p id="kpiSpentMeta" class="budget-kpi-meta">Total expenses this month</p>
+            </article>
+
+            <article class="card budget-kpi-card">
+              <p class="budget-kpi-label">Category Budgeted</p>
+              <p id="kpiCategoryBudgeted" class="budget-kpi-value">—</p>
+              <p class="budget-kpi-meta">Sum of category limits</p>
+            </article>
+
+            <article class="card budget-kpi-card">
+              <p class="budget-kpi-label">Active Budgets</p>
+              <p id="kpiTotalBudgets" class="budget-kpi-value">—</p>
+              <p class="budget-kpi-meta">Overall &amp; category budgets</p>
+            </article>
+
+            <article class="card budget-kpi-card">
+              <p class="budget-kpi-label">Exceeded Budgets</p>
+              <p id="kpiExceededCount" class="budget-kpi-value">—</p>
+              <p class="budget-kpi-meta">Budgets over spending limit</p>
+            </article>
+          </section>
+
+          <!-- Overall Monthly Budget Section -->
+          <section class="budget-section" aria-labelledby="overallHeading">
+            <div class="section-header">
+              <div>
+                <h2 id="overallHeading" class="section-title">Overall Monthly Budget</h2>
+                <p class="section-subtitle">Tracks all expense categories combined for the selected month</p>
+              </div>
+              <button type="button" id="quickSetOverallBtn" class="btn btn-secondary btn-compact hidden">
+                + Set Overall Budget
+              </button>
+            </div>
+
+            <div id="overallBudgetContainer"></div>
+
+            <div id="overallEmpty" class="card empty-card hidden">
+              <h3>No overall monthly budget set</h3>
+              <p>Set a single spending limit across all expense categories to monitor your total monthly outflow.</p>
+              <button type="button" id="emptySetOverallBtn" class="btn btn-primary btn-compact">
+                + Set Overall Budget
+              </button>
+            </div>
+          </section>
+
+          <!-- Category-wise Budgets Section -->
+          <section class="budget-section" aria-labelledby="categoryHeading">
+            <div class="section-header">
+              <div>
+                <h2 id="categoryHeading" class="section-title">Category Budgets</h2>
+                <p class="section-subtitle">Set individual spending limits for specific expense categories</p>
+              </div>
+              <button type="button" id="quickAddCategoryBtn" class="btn btn-secondary btn-compact">
+                + Add Category Budget
+              </button>
+            </div>
+
+            <div id="categoryBudgetsGrid" class="category-budget-grid"></div>
+
+            <div id="categoryEmpty" class="card empty-card hidden">
+              <h3>No category budgets for this month</h3>
+              <p>Create category-wise budgets (like Food, Transport, or Housing) to keep each spending area on track.</p>
+              <button type="button" id="emptyAddCategoryBtn" class="btn btn-primary btn-compact">
+                + Add Category Budget
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Budget Modal -->
+  <div id="budgetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="budgetModalTitle" class="modal-title">Set Budget</h2>
+          <p id="budgetModalSubtitle" class="modal-subtitle">Create a monthly spending limit</p>
+        </div>
+        <button type="button" id="closeBudgetModalBtn" class="modal-close" aria-label="Close budget modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="budgetForm" novalidate>
+        <div class="modal-body">
+          <div id="budgetModalAlert" class="budget-alert-slot"></div>
+
+          <div class="form-group">
+            <span class="form-label" id="budgetScopeLabel">Budget scope</span>
+            <div class="scope-toggle-group" role="group" aria-labelledby="budgetScopeLabel">
+              <button type="button" id="scopeBtnOverall" class="scope-toggle-btn is-active" data-scope="overall" aria-pressed="true">
+                Overall Monthly
+              </button>
+              <button type="button" id="scopeBtnCategory" class="scope-toggle-btn" data-scope="category" aria-pressed="false">
+                By Category
+              </button>
+            </div>
+            <input type="hidden" id="budgetScope" value="overall">
+            <p id="budgetScopeError" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="budgetMonth" class="form-label">Month</label>
+            <input
+              type="month"
+              id="budgetMonth"
+              class="form-input"
+              required
+              aria-describedby="budgetMonthError"
+            >
+            <p id="budgetMonthError" class="field-error" role="alert"></p>
+          </div>
+
+          <div id="budgetCategoryGroup" class="form-group hidden">
+            <label for="budgetCategory" class="form-label">Expense category</label>
+            <select id="budgetCategory" class="form-input" aria-describedby="budgetCategoryError">
+              <option value="">Select a category</option>
+            </select>
+            <p id="budgetCategoryError" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="budgetAmount" class="form-label">Budget amount</label>
+            <input
+              type="number"
+              id="budgetAmount"
+              class="form-input"
+              placeholder="0.00"
+              step="0.01"
+              min="0.01"
+              required
+              aria-describedby="budgetAmountError"
+            >
+            <p class="form-hint">Enter a positive spending limit for the selected month.</p>
+            <p id="budgetAmountError" class="field-error" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelBudgetModalBtn" class="btn btn-secondary btn-compact">
+            Cancel
+          </button>
+          <button type="submit" id="saveBudgetBtn" class="btn btn-primary btn-compact">
+            Save Budget
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h2 id="confirmTitle" class="modal-title">Delete budget</h2>
+        <button type="button" id="closeConfirmBtn" class="modal-close" aria-label="Close confirmation modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="confirmAlert" class="budget-alert-slot"></div>
+        <p id="confirmMessage" style="font-size: var(--text-sm); color: var(--color-text-secondary);">
+          Are you sure you want to delete this budget?
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="cancelConfirmBtn" class="btn btn-secondary btn-compact">
+          Cancel
+        </button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger btn-compact">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/budgets.js"></script>
+</body>
+</html>

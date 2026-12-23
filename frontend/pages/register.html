@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — Smart Expense Tracker</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body data-page="register">
+  <main class="auth-page">
+    <div class="auth-shell">
+      <aside class="auth-brand-panel" aria-label="Smart Expense Tracker overview">
+        <a href="../index.html" class="brand-mark">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+            </svg>
+          </span>
+          <span class="brand-name">Smart Expense Tracker</span>
+        </a>
+
+        <div class="brand-hero">
+          <h2>Build smarter financial habits from day one.</h2>
+          <p>
+            Create your private account to start recording transactions, setting realistic monthly budgets, and tracking your savings.
+          </p>
+        </div>
+
+        <ul class="feature-list">
+          <li class="feature-item">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </span>
+            <div>
+              <strong>Private by Default</strong>
+              <span>Every transaction, category, and budget is isolated to your account.</span>
+            </div>
+          </li>
+          <li class="feature-item">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </span>
+            <div>
+              <strong>Fast Daily Logging</strong>
+              <span>Organize income and expenses with categories and instant search.</span>
+            </div>
+          </li>
+          <li class="feature-item">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </span>
+            <div>
+              <strong>Monthly Clarity</strong>
+              <span>Review monthly summaries and export clean CSV statements anytime.</span>
+            </div>
+          </li>
+        </ul>
+
+        <p class="brand-footer">Smart Expense Tracker &middot; Personal Finance Workspace</p>
+      </aside>
+
+      <section class="auth-form-panel" aria-labelledby="registerHeading">
+        <div class="auth-mobile-brand">
+          <a href="../index.html" class="brand-mark">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+              </svg>
+            </span>
+            <span class="brand-name">Smart Expense Tracker</span>
+          </a>
+        </div>
+
+        <header id="authHeader" class="auth-header">
+          <h1 id="registerHeading">Create your account</h1>
+          <p>Start tracking your income, expenses, and monthly budgets.</p>
+        </header>
+
+        <div id="authBody">
+          <div id="authAlert" class="auth-alert-slot"></div>
+
+          <form id="registerForm" class="form-stack" novalidate>
+            <div class="form-group">
+              <label for="name" class="form-label">Full name</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                class="form-input"
+                placeholder="Alex Johnson"
+                autocomplete="name"
+                minlength="2"
+                maxlength="100"
+                required
+                aria-describedby="nameError"
+              >
+              <p id="nameError" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-group">
+              <label for="email" class="form-label">Email address</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-input"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+                aria-describedby="emailError"
+              >
+              <p id="emailError" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-group">
+              <label for="password" class="form-label">Password</label>
+              <div class="input-wrapper">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="form-input form-input--with-toggle"
+                  placeholder="Create a strong password"
+                  autocomplete="new-password"
+                  minlength="6"
+                  required
+                  aria-describedby="passwordHint passwordError"
+                >
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-target="password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                ></button>
+              </div>
+              <p id="passwordHint" class="form-hint">Must be at least 6 characters long.</p>
+              <p id="passwordError" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-group">
+              <label for="confirmPassword" class="form-label">Confirm password</label>
+              <div class="input-wrapper">
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  class="form-input form-input--with-toggle"
+                  placeholder="Re-enter your password"
+                  autocomplete="new-password"
+                  required
+                  aria-describedby="confirmPasswordError"
+                >
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-target="confirmPassword"
+                  aria-label="Show confirm password"
+                  aria-pressed="false"
+                ></button>
+              </div>
+              <p id="confirmPasswordError" class="field-error" role="alert"></p>
+            </div>
+
+            <button type="submit" id="registerSubmitBtn" class="btn btn-primary btn-full">
+              Create account
+            </button>
+          </form>
+        </div>
+
+        <footer id="authFooter" class="auth-footer">
+          Already have an account?
+          <a href="./login.html">Sign in</a>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports — Smart Expense Tracker</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/reports.css">
+</head>
+<body data-page="reports">
+  <div class="app-shell">
+    <aside id="appSidebar" aria-label="Primary navigation"></aside>
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <div class="main-area">
+      <header id="appTopbar">
+        <div id="topbarActions">
+          <button type="button" id="refreshReportBtn" class="btn btn-secondary btn-compact">
+            Refresh
+          </button>
+          <button type="button" id="exportCsvBtn" class="btn btn-primary btn-compact">
+            Export CSV
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div id="pageAlert" class="report-alert-slot"></div>
+
+        <!-- Report Filters -->
+        <section class="card filter-card" aria-label="Report filters">
+          <div class="filter-grid">
+            <div class="filter-field">
+              <label for="filterMonth">Month</label>
+              <input type="month" id="filterMonth" class="filter-control">
+            </div>
+
+            <div class="filter-field">
+              <label for="filterStartDate">Start date</label>
+              <input type="date" id="filterStartDate" class="filter-control">
+            </div>
+
+            <div class="filter-field">
+              <label for="filterEndDate">End date</label>
+              <input type="date" id="filterEndDate" class="filter-control">
+            </div>
+
+            <div class="filter-field">
+              <label for="filterType">Type</label>
+              <select id="filterType" class="filter-control">
+                <option value="">All types</option>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="filterCategory">Category</label>
+              <select id="filterCategory" class="filter-control">
+                <option value="">All categories</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-footer">
+            <p class="filter-hint">
+              Clear Month to report across a custom date range spanning multiple months.
+            </p>
+            <div class="filter-actions">
+              <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-compact">
+                Clear filters
+              </button>
+              <button type="button" id="applyFiltersBtn" class="btn btn-primary btn-compact">
+                Apply filters
+              </button>
+            </div>
+          </div>
+          <p id="filterError" class="field-error" role="alert"></p>
+        </section>
+
+        <!-- Loading State -->
+        <section id="reportLoading" class="card state-panel" aria-live="polite">
+          <span class="spinner spinner-lg" aria-hidden="true"></span>
+          <h2>Generating report</h2>
+          <p>Aggregating your income, expenses, and category totals...</p>
+        </section>
+
+        <!-- Error State -->
+        <section id="reportError" class="card state-panel hidden" role="alert">
+          <h2>Could not load report</h2>
+          <p id="reportErrorMessage">Unable to load report data.</p>
+          <button type="button" id="retryReportBtn" class="btn btn-primary btn-compact">
+            Try again
+          </button>
+        </section>
+
+        <!-- Report Content -->
+        <div id="reportContent" class="hidden" style="display: flex; flex-direction: column; gap: var(--space-6);">
+          <!-- Active Period Banner -->
+          <section class="period-banner" aria-label="Selected reporting period">
+            <div class="period-banner-main">
+              <span class="period-label">Reporting Period</span>
+              <span id="periodLabel" class="period-value">—</span>
+            </div>
+            <div id="periodTags" class="period-tags"></div>
+          </section>
+
+          <!-- Primary Summary KPIs -->
+          <section class="report-kpi-grid" aria-label="Financial summary metrics">
+            <article class="card report-kpi-card">
+              <p class="report-kpi-label">Total Income</p>
+              <p id="kpiTotalIncome" class="report-kpi-value is-income">—</p>
+              <p class="report-kpi-meta">Recorded inflow in period</p>
+            </article>
+
+            <article class="card report-kpi-card">
+              <p class="report-kpi-label">Total Expenses</p>
+              <p id="kpiTotalExpenses" class="report-kpi-value is-expense">—</p>
+              <p class="report-kpi-meta">Recorded outflow in period</p>
+            </article>
+
+            <article class="card report-kpi-card">
+              <p class="report-kpi-label">Available Balance</p>
+              <p id="kpiAvailableBalance" class="report-kpi-value">—</p>
+              <p class="report-kpi-meta">Income minus expenses</p>
+            </article>
+
+            <article class="card report-kpi-card">
+              <p class="report-kpi-label">Savings Rate</p>
+              <p id="kpiSavingsRate" class="report-kpi-value is-accent">—</p>
+              <p class="report-kpi-meta">Balance as share of income</p>
+            </article>
+          </section>
+
+          <!-- Transaction Counts -->
+          <section class="report-subkpi-grid" aria-label="Transaction counts">
+            <article class="card report-kpi-card">
+              <p class="report-kpi-label">Total Transactions</p>
+              <p id="kpiTransactionCount" class="report-kpi-value">—</p>
+              <p class="report-kpi-meta">Entries matching active filters</p>
+            </article>
+
+            <article class="card report-kpi-card">
+              <p class="report-kpi-label">Income Entries</p>
+              <p id="kpiIncomeCount" class="report-kpi-value is-income">—</p>
+              <p class="report-kpi-meta">Count of income transactions</p>
+            </article>
+
+            <article class="card report-kpi-card">
+              <p class="report-kpi-label">Expense Entries</p>
+              <p id="kpiExpenseCount" class="report-kpi-value is-expense">—</p>
+              <p class="report-kpi-meta">Count of expense transactions</p>
+            </article>
+          </section>
+
+          <!-- Category Breakdown Chart + Table -->
+          <section class="breakdown-grid" aria-label="Category expense breakdown">
+            <article class="card panel-card">
+              <div>
+                <h2 class="panel-title">Expense Distribution</h2>
+                <p class="panel-subtitle">Interactive category breakdown for the selected period</p>
+              </div>
+              <div class="chart-body">
+                <canvas id="reportCategoryChart" aria-label="Category expense distribution doughnut chart"></canvas>
+                <div id="reportCategoryChartEmpty" class="empty-state hidden">
+                  <strong>No expenses in this period</strong>
+                  <span>Adjust filters or log expense transactions to view the chart.</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card panel-card--table">
+              <div class="panel-card-header">
+                <div>
+                  <h2 class="panel-title">Category Breakdown</h2>
+                  <p class="panel-subtitle">Totals, counts, and percentage share of expenses</p>
+                </div>
+              </div>
+
+              <div id="categoryTableWrap" class="table-scroll hidden">
+                <table class="report-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Category</th>
+                      <th scope="col" class="text-right">Entries</th>
+                      <th scope="col" class="text-right">Total</th>
+                      <th scope="col">Share</th>
+                    </tr>
+                  </thead>
+                  <tbody id="categoryTableBody"></tbody>
+                </table>
+              </div>
+
+              <div id="categoryTableEmpty" class="empty-state hidden">
+                <strong>No category data available</strong>
+                <span>There are no expense transactions matching the current filters.</span>
+              </div>
+            </article>
+          </section>
+
+          <!-- Report Transactions Table -->
+          <section class="card panel-card--table" aria-labelledby="reportTxHeading">
+            <div class="panel-card-header">
+              <div>
+                <h2 id="reportTxHeading" class="panel-title">Included Transactions</h2>
+                <p id="reportTxSubtitle" class="panel-subtitle">All entries included in this report and CSV export</p>
+              </div>
+            </div>
+
+            <div id="reportTxWrap" class="table-scroll hidden">
+              <table class="report-table report-table--tx">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Type</th>
+                    <th scope="col" class="text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTxBody"></tbody>
+              </table>
+            </div>
+
+            <div id="reportTxEmpty" class="empty-state hidden">
+              <strong>No transactions in this period</strong>
+              <span>Exporting CSV will still download a valid header-only file, or adjust filters to include entries.</span>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/charts.js"></script>
+  <script src="../js/reports.js"></script>
+</body>
+</html>

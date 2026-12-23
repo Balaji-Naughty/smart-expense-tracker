@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transactions — Smart Expense Tracker</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/transactions.css">
+</head>
+<body data-page="transactions">
+  <div class="app-shell">
+    <aside id="appSidebar" aria-label="Primary navigation"></aside>
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <div class="main-area">
+      <header id="appTopbar">
+        <div id="topbarActions">
+          <button type="button" id="openCategoriesBtn" class="btn btn-secondary btn-compact">
+            Manage Categories
+          </button>
+          <button type="button" id="openAddTransactionBtn" class="btn btn-primary btn-compact">
+            + Add Transaction
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div id="pageAlert" class="tx-alert-slot"></div>
+
+        <!-- Summary Cards -->
+        <section class="tx-summary-grid" aria-label="Transaction summary">
+          <article class="card tx-summary-card">
+            <div>
+              <p class="tx-summary-label">Total Income (All Time)</p>
+              <p id="summaryTotalIncome" class="tx-summary-value is-income">—</p>
+            </div>
+            <span class="tx-summary-icon tx-summary-icon--income" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5"/>
+                <polyline points="5 12 12 5 19 12"/>
+              </svg>
+            </span>
+          </article>
+
+          <article class="card tx-summary-card">
+            <div>
+              <p class="tx-summary-label">Total Expenses (All Time)</p>
+              <p id="summaryTotalExpenses" class="tx-summary-value is-expense">—</p>
+            </div>
+            <span class="tx-summary-icon tx-summary-icon--expense" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <polyline points="19 12 12 19 5 12"/>
+              </svg>
+            </span>
+          </article>
+
+          <article class="card tx-summary-card">
+            <div>
+              <p class="tx-summary-label">Matching Transactions</p>
+              <p id="summaryMatchingCount" class="tx-summary-value">—</p>
+            </div>
+            <span class="tx-summary-icon tx-summary-icon--count" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"/>
+                <line x1="8" y1="12" x2="21" y2="12"/>
+                <line x1="8" y1="18" x2="21" y2="18"/>
+                <line x1="3" y1="6" x2="3.01" y2="6"/>
+                <line x1="3" y1="12" x2="3.01" y2="12"/>
+                <line x1="3" y1="18" x2="3.01" y2="18"/>
+              </svg>
+            </span>
+          </article>
+        </section>
+
+        <!-- Search & Filter Bar -->
+        <section class="card filter-card" aria-label="Search and filter transactions">
+          <div class="filter-grid">
+            <div class="filter-field">
+              <label for="filterSearch">Search</label>
+              <input
+                type="search"
+                id="filterSearch"
+                class="filter-control"
+                placeholder="Search title, description, category..."
+              >
+            </div>
+
+            <div class="filter-field">
+              <label for="filterType">Type</label>
+              <select id="filterType" class="filter-control">
+                <option value="">All types</option>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="filterCategory">Category</label>
+              <select id="filterCategory" class="filter-control">
+                <option value="">All categories</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="filterStartDate">Start date</label>
+              <input type="date" id="filterStartDate" class="filter-control">
+            </div>
+
+            <div class="filter-field">
+              <label for="filterEndDate">End date</label>
+              <input type="date" id="filterEndDate" class="filter-control">
+            </div>
+          </div>
+
+          <div class="filter-footer">
+            <p id="filterStatus" class="filter-meta">Showing all recorded transactions</p>
+            <div class="filter-actions">
+              <label class="limit-control" for="pageLimitSelect">
+                <span>Per page</span>
+                <select id="pageLimitSelect">
+                  <option value="10" selected>10</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                </select>
+              </label>
+              <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-compact">
+                Clear filters
+              </button>
+            </div>
+          </div>
+          <div id="filterError" class="field-error" role="alert"></div>
+        </section>
+
+        <!-- Transactions List -->
+        <section class="card tx-list-card" aria-labelledby="txListHeading">
+          <div class="tx-list-header">
+            <div>
+              <h2 id="txListHeading" class="tx-list-title">Transactions</h2>
+              <p id="txListSubtitle" class="tx-list-subtitle">Manage your income and expense entries</p>
+            </div>
+            <button type="button" id="refreshTransactionsBtn" class="btn btn-ghost btn-compact">
+              Refresh
+            </button>
+          </div>
+
+          <!-- Loading State -->
+          <div id="txLoading" class="state-panel" aria-live="polite">
+            <span class="spinner spinner-lg" aria-hidden="true"></span>
+            <h2>Loading transactions</h2>
+            <p>Retrieving your records from the server...</p>
+          </div>
+
+          <!-- Error State -->
+          <div id="txError" class="state-panel hidden" role="alert">
+            <h2>Could not load transactions</h2>
+            <p id="txErrorMessage">Unable to load transactions.</p>
+            <button type="button" id="retryTransactionsBtn" class="btn btn-primary btn-compact">
+              Try again
+            </button>
+          </div>
+
+          <!-- Empty State -->
+          <div id="txEmpty" class="state-panel hidden">
+            <h2 id="txEmptyTitle">No transactions yet</h2>
+            <p id="txEmptyMessage">Click "+ Add Transaction" to record your first income or expense.</p>
+            <button type="button" id="emptyActionBtn" class="btn btn-primary btn-compact">
+              + Add Transaction
+            </button>
+          </div>
+
+          <!-- Table / Responsive Mobile Cards -->
+          <div id="txTableWrap" class="table-scroll hidden">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Title</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Type</th>
+                  <th scope="col" class="text-right">Amount</th>
+                  <th scope="col" class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div id="paginationBar" class="pagination-bar hidden">
+            <p id="paginationInfo" class="pagination-info">—</p>
+            <div class="pagination-controls">
+              <button type="button" id="prevPageBtn" class="btn btn-secondary btn-sm">
+                Previous
+              </button>
+              <span id="pageIndicator" class="pagination-page">Page 1 of 1</span>
+              <button type="button" id="nextPageBtn" class="btn btn-secondary btn-sm">
+                Next
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Transaction Modal -->
+  <div id="txModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="txModalTitle" class="modal-title">Add Transaction</h2>
+          <p id="txModalSubtitle" class="modal-subtitle">Record a new income or expense entry</p>
+        </div>
+        <button type="button" id="closeTxModalBtn" class="modal-close" aria-label="Close transaction modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="txForm" novalidate>
+        <div class="modal-body">
+          <div id="txModalAlert" class="tx-alert-slot"></div>
+
+          <div class="form-group">
+            <span class="form-label" id="txTypeLabel">Transaction type</span>
+            <div class="type-toggle-group" role="group" aria-labelledby="txTypeLabel">
+              <button type="button" id="typeBtnExpense" class="type-toggle-btn is-active-expense" data-type="expense" aria-pressed="true">
+                Expense
+              </button>
+              <button type="button" id="typeBtnIncome" class="type-toggle-btn" data-type="income" aria-pressed="false">
+                Income
+              </button>
+            </div>
+            <input type="hidden" id="txType" value="expense">
+            <p id="txTypeError" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="txTitle" class="form-label">Title</label>
+            <input
+              type="text"
+              id="txTitle"
+              class="form-input"
+              placeholder="e.g., Grocery Shopping or Monthly Salary"
+              minlength="2"
+              maxlength="100"
+              required
+              aria-describedby="txTitleError"
+            >
+            <p id="txTitleError" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="txAmount" class="form-label">Amount</label>
+              <input
+                type="number"
+                id="txAmount"
+                class="form-input"
+                placeholder="0.00"
+                step="0.01"
+                min="0.01"
+                required
+                aria-describedby="txAmountError"
+              >
+              <p id="txAmountError" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-group">
+              <label for="txDate" class="form-label">Date</label>
+              <input
+                type="date"
+                id="txDate"
+                class="form-input"
+                required
+                aria-describedby="txDateError"
+              >
+              <p id="txDateError" class="field-error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="txCategory" class="form-label">Category</label>
+            <select id="txCategory" class="form-input" required aria-describedby="txCategoryError">
+              <option value="">Select a category</option>
+            </select>
+            <p id="txCategoryError" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="txDescription" class="form-label">Description (optional)</label>
+            <textarea
+              id="txDescription"
+              class="form-textarea"
+              placeholder="Add notes or details..."
+              maxlength="500"
+              aria-describedby="txDescriptionError"
+            ></textarea>
+            <div class="char-counter-row">
+              <p id="txDescriptionError" class="field-error" role="alert"></p>
+              <span id="txDescCount" class="char-counter">0 / 500</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelTxModalBtn" class="btn btn-secondary btn-compact">
+            Cancel
+          </button>
+          <button type="submit" id="saveTxBtn" class="btn btn-primary btn-compact">
+            Save Transaction
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Manager Modal -->
+  <div id="catModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+    <div class="modal-dialog modal-dialog--lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="catModalTitle" class="modal-title">Manage Categories</h2>
+          <p class="modal-subtitle">Add or remove your custom income and expense categories</p>
+        </div>
+        <button type="button" id="closeCatModalBtn" class="modal-close" aria-label="Close categories modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="catModalAlert" class="tx-alert-slot"></div>
+
+        <form id="catForm" class="cat-add-form" novalidate>
+          <div>
+            <label for="catName" class="sr-only">Category name</label>
+            <input
+              type="text"
+              id="catName"
+              class="form-input"
+              placeholder="New category name (e.g., Subscriptions)"
+              maxlength="50"
+              required
+              aria-describedby="catNameError"
+            >
+            <p id="catNameError" class="field-error" role="alert"></p>
+          </div>
+
+          <div>
+            <label for="catType" class="sr-only">Category type</label>
+            <select id="catType" class="form-input">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+
+          <button type="submit" id="addCatBtn" class="btn btn-primary btn-compact">
+            Add
+          </button>
+        </form>
+
+        <section class="cat-section">
+          <h3 class="cat-section-title">Your Custom Categories</h3>
+          <div id="customCategoriesList" class="cat-custom-list"></div>
+          <p id="customCategoriesEmpty" class="cat-empty-note hidden">
+            No custom categories created yet.
+          </p>
+        </section>
+
+        <section class="cat-section">
+          <h3 class="cat-section-title">Default Expense Categories (Built-in)</h3>
+          <div id="defaultExpenseList" class="cat-chip-list"></div>
+        </section>
+
+        <section class="cat-section">
+          <h3 class="cat-section-title">Default Income Categories (Built-in)</h3>
+          <div id="defaultIncomeList" class="cat-chip-list"></div>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="doneCatModalBtn" class="btn btn-secondary btn-compact">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="confirmTitle" class="modal-title">Confirm deletion</h2>
+        </div>
+        <button type="button" id="closeConfirmBtn" class="modal-close" aria-label="Close confirmation modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="confirmAlert" class="tx-alert-slot"></div>
+        <p id="confirmMessage" style="font-size: var(--text-sm); color: var(--color-text-secondary);">
+          Are you sure you want to delete this item? This action cannot be undone.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="cancelConfirmBtn" class="btn btn-secondary btn-compact">
+          Cancel
+        </button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger btn-compact">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/transactions.js"></script>
+</body>
+</html>
